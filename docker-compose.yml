@@ -1,20 +1,19 @@
-# Runs the BFF alone against a Core API reachable from the host (CORE_API_URL, default: the host's
-# port 3000). Build with the GitHub Packages secrets:
-#   NODE_AUTH_TOKEN=... docker compose up --build
-# The full isolated stacks (database, Core API, BFF User...) are docker-compose-security.yml and
+# Runs the BFF alone against a Core API reachable from the host (CORE_API_URL, default: the host's port 3000):
+#   JWT_PUBLIC_KEY="$(cat core-public.pem)" docker compose up --build
+# The full isolated stacks (database, Core API...) are docker-compose-integration.yml, docker-compose-security.yml and
 # docker-compose-performance.yml.
 services:
   bff-template: #change bff name
     build:
       context: .
-      secrets:
-        - npmrc
-        - node_auth_token
+      dockerfile: development.Dockerfile
     ports:
       - "4000:4000" #change port
     environment:
       PORT: 4000 #change port
       CORE_API_URL: ${CORE_API_URL:-http://host.docker.internal:3000}
+      # Core's Ed25519 public key (PEM): the BFF does not start without it.
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
@@ -22,9 +21,3 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-
-secrets:
-  npmrc:
-    file: ./.npmrc
-  node_auth_token:
-    environment: NODE_AUTH_TOKEN

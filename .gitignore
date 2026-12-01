@@ -1,12 +1,13 @@
+target/
+codecov.json
+# Node is only used by the test tooling (stack secrets, k6 helpers).
 node_modules/
-dist/
 .env
 *.log
 .idea/
 .vscode/
-coverage/
 
-# Written by scripts/export-swagger.ts for the OpenAPI publishing workflow; contracts/ is committed.
+# Written by the OpenAPI publishing workflow; contracts/ is committed.
 openapi.json
 openapi.yaml
 !contracts/openapi.json
