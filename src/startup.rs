@@ -4,14 +4,9 @@
 use mairie360_bffs_lib::config::assert_configured;
 use mairie360_bffs_lib::session::session_keys_from_env;
 
-/// Every upstream this BFF cannot work without, configured by `<SERVICE>_URL` (+ optional `<SERVICE>_PORT`).
-pub const UPSTREAM_SERVICES: [&str; 5] = [
-    "PROJECT_API",
-    "CALENDAR_API",
-    "MESSAGE_API",
-    "ELEARNING_API",
-    "CORE_API",
-];
+/// Every upstream this BFF cannot work without, configured by `<SERVICE>_URL` (+ optional `<SERVICE>_PORT`): add the
+/// others here (`PROJECT_API`...) when the BFF calls them, and probe them in `routes/check_apis.rs`.
+pub const UPSTREAM_SERVICES: [&str; 1] = ["CORE_API"];
 
 /// Default listening port.
 pub const DEFAULT_PORT: u16 = 4000;

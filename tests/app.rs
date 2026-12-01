@@ -266,7 +266,7 @@ fn refuses_to_start_without_an_upstream_or_the_session_key() {
     temp_env::with_vars(support::env(None), || {
         assert!(startup::assert_startup_configuration()
             .unwrap_err()
-            .contains("CORE_API"));
+            .ends_with("CORE_API_URL"));
     });
     temp_env::with_vars([("PORT", Some("4123"))], || {
         assert_eq!(startup::listen_port(), 4123)
