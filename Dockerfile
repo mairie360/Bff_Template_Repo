@@ -1,5 +1,5 @@
 # --- Stage 1: build ---
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS builder
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
 WORKDIR /app
 COPY package*.json ./
 
@@ -17,7 +17,7 @@ RUN --mount=type=secret,id=npmrc,target=/app/.npmrc \
     npm ci --omit=dev --ignore-scripts
 
 # --- Stage 2: runtime ---
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 ENV NODE_ENV=production
 # The runtime only runs `node dist/index.js`: drop the package managers bundled with the base image
 # (their dependencies carry CVEs reported by the Trivy scan of the release).
