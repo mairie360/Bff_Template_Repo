@@ -1,16 +1,11 @@
-# Same pipeline as every BFF. Running it on the template publishes a bff-template image and
-# @mairie360/bff-template-openapi package, so the template is linted, tested, scanned (ZAP, k6) and
-# released exactly like the BFFs generated from it. In a new BFF: set the workflow name and
-# package_name (lines marked #change bff name).
 name: BFF Template CICD #change bff name
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
-# Every permission a job of the reusable pipeline requests must be granted here, or GitHub refuses to
-# start the run (startup_failure): release-dev signs the image with cosign keyless (id-token: write).
 permissions:
   contents: write
   packages: write
@@ -18,12 +13,13 @@ permissions:
 
 jobs:
   CICD:
-    uses: mairie360/CICD/.github/workflows/BFFs-cicd.yml@v5.14.3
+    # A BFF is a Rust service like the APIs: same pipeline (audit, clippy, Semgrep / Gitleaks, `cargo open_api`, tests
+    # with the 60 % coverage gate, GDPR contract check, then on main the dev image and the @mairie360/<bff>-openapi
+    # package).
+    uses: mairie360/CICD/.github/workflows/APIs_cicd.yml@v5.16.1
     with:
       package_name: bff-template #change bff name
-      node_version: "26"
-      cicd_version: v5.14.3
-      openapi_spec_path: contracts/openapi.json
+      cicd_version: v5.16.1
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       N8N_WEBHOOK_SECRET: ${{ secrets.N8N_WEBHOOK_SECRET }}
