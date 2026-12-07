@@ -63,7 +63,7 @@ engine_complete() {
 }
 pinned_cicd() {
     local pin
-    pin="$(sed -n 's/^[[:space:]]*cicd_version:[[:space:]]*\([^[:space:]#]*\).*/\1/p' .github/workflows/cicd.yml | head -n 1)"
+    pin="$(sed -n -e 's/^[[:space:]]*cicd_version:.*#[[:space:]]*\(v[0-9][0-9.]*\).*/\1/p' -e t -e 's/^[[:space:]]*cicd_version:[[:space:]]*\([^[:space:]#]*\).*/\1/p' .github/workflows/cicd.yml | head -n 1)"
     case "$pin" in
         v[0-9]*) printf '%s\n%s\n' "$pin" "$GDPR_ENGINE_MIN_CICD" | sort -V | tail -n 1 ;;
         *) printf '%s\n' "$GDPR_ENGINE_MIN_CICD" ;;

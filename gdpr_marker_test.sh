@@ -36,7 +36,7 @@ GDPR_ENGINE_MIN_CICD="v4.12.0"
 CICD_DIR="cicd-repo"
 if [ ! -f "$CICD_DIR/tests/gdpr/marker/scan.mjs" ]; then
   if [ -z "${CICD_VERSION:-}" ]; then
-    CICD_VERSION="$(sed -n 's/^[[:space:]]*cicd_version:[[:space:]]*\([^[:space:]#]*\).*/\1/p' .github/workflows/cicd.yml | head -n 1)"
+    CICD_VERSION="$(sed -n -e 's/^[[:space:]]*cicd_version:.*#[[:space:]]*\(v[0-9][0-9.]*\).*/\1/p' -e t -e 's/^[[:space:]]*cicd_version:[[:space:]]*\([^[:space:]#]*\).*/\1/p' .github/workflows/cicd.yml | head -n 1)"
     case "$CICD_VERSION" in
       v[0-9]*) CICD_VERSION="$(printf '%s\n%s\n' "$CICD_VERSION" "$GDPR_ENGINE_MIN_CICD" | sort -V | tail -n 1)" ;;
       *) CICD_VERSION="$GDPR_ENGINE_MIN_CICD" ;;
