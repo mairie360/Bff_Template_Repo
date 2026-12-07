@@ -5,10 +5,12 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Keeps cicd_version aligned with the mairie360/CICD tag of the reusable workflow",
-      "fileMatch": ["^\\.github/workflows/(cicd|gdpr-pr)\\.yml$"],
+      "description": "Keeps cicd_version on the mairie360/CICD release of the reusable workflow: the SHA and its `# vX.Y.Z` comment move together",
+      "fileMatch": [
+        "^\\.github/workflows/(cicd|gdpr-pr|auto-approve)\\.yml$"
+      ],
       "matchStrings": [
-        "cicd_version:\\s*[\"']?(?<currentValue>v?\\d+\\.\\d+\\.\\d+)[\"']?"
+        "cicd_version:\\s*[\"']?(?<currentDigest>[0-9a-f]{40})[\"']?\\s*#\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
       ],
       "depNameTemplate": "mairie360/CICD",
       "datasourceTemplate": "github-tags"
