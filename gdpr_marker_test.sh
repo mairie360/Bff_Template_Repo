@@ -53,7 +53,10 @@ trap 'docker compose -f "$COMPOSE_FILE" down -v >/dev/null 2>&1' EXIT
 
 echo "==> [1/4] Starting the stack and the marker journey..."
 # Fresh volumes on every run: a volume left by a previous run would hand the stack its rows.
-docker compose -f "$COMPOSE_FILE" down -v --remove-orphans > /dev/null 2>&1
+if ! docker compose -f "$COMPOSE_FILE" down -v --remove-orphans > /dev/null 2>&1; then
+  echo "==> Could not remove the previous stack and its volumes: its rows would reach this run."
+  exit 1
+fi
 # A failed dependency (seeder, migration, upstream readiness) leaves the runner created but never
 # started, and `docker compose wait` would then report 0: fail here instead.
 if ! docker compose -f "$COMPOSE_FILE" up -d; then
