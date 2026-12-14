@@ -17,7 +17,7 @@ fn write_executable(path: &Path, content: &str) {
 
 fn assert_fails_when_the_stack_does_not_start(script: &str) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let dir = std::env::temp_dir().join(format!("gate-{}-{script}", std::process::id()));
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("gate-{script}"));
     let _ = fs::remove_dir_all(&dir);
     let bin = dir.join("bin");
     fs::create_dir_all(&bin).unwrap();
