@@ -16,6 +16,9 @@ actix-web = "4.11"
 # Loads `.env` before the startup check, like `dotenv/config` did.
 dotenvy = "0.15"
 futures-util = "0.3"
+# Global allocator of the binary: musl's default one serialises every allocation behind one lock and
+# returns memory poorly, under the multi-threaded actix runtime of the Alpine image.
+mimalloc = "0.1"
 mairie360_bffs_lib = "4.0.0"
 serde = { version = "1", features = ["derive"] }
 # preserve_order: the served contract keeps the key order of contracts/openapi.json.
