@@ -2,8 +2,10 @@
 //! never started, and `docker compose wait` reports 0 for it. A test script that ignores the status of `up` therefore
 //! passes its gate without having run anything.
 //!
-//! Each script runs here from a scratch directory with a fake `docker` whose `up` fails and whose other commands
-//! succeed, so no Docker daemon is needed.
+//! A previous stack that cannot be removed must stop the run too: its rows would reach the new one.
+//!
+//! Each script runs here from a scratch directory with a fake `docker` in which one command fails, so no Docker daemon
+//! is needed.
 
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -15,9 +17,11 @@ fn write_executable(path: &Path, content: &str) {
     fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
 }
 
-fn assert_fails_when_the_stack_does_not_start(script: &str) {
+/// Runs `script` with a fake `docker` whose `failing` command fails. Returns its success, the calls made to `docker`
+/// and the whole context for assertion messages.
+fn run_with_failing(script: &str, failing: &str) -> (bool, String, String) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("gate-{script}"));
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("gate-{failing}-{script}"));
     let _ = fs::remove_dir_all(&dir);
     let bin = dir.join("bin");
     fs::create_dir_all(&bin).unwrap();
@@ -46,7 +50,9 @@ fn assert_fails_when_the_stack_does_not_start(script: &str) {
     }
     write_executable(
         &bin.join("docker"),
-        "#!/bin/sh\necho \"$*\" >> docker.calls\ncase \" $* \" in *\" up \"*) exit 1 ;; esac\nexit 0\n",
+        &format!(
+            "#!/bin/sh\necho \"$*\" >> docker.calls\ncase \" $* \" in *\" {failing} \"*) exit 1 ;; esac\nexit 0\n"
+        ),
     );
     // The GDPR simulation downloads its inventory.
     write_executable(&bin.join("curl"), "#!/bin/sh\nexit 0\n");
@@ -73,11 +79,17 @@ fn assert_fails_when_the_stack_does_not_start(script: &str) {
     let context = format!("{script}\ndocker calls:\n{calls}\nstdout:\n{stdout}\nstderr:\n{stderr}");
     let _ = fs::remove_dir_all(&dir);
 
+    (output.status.success(), calls, context)
+}
+
+fn assert_fails_when_the_stack_does_not_start(script: &str) {
+    let (success, calls, context) = run_with_failing(script, "up");
+
     assert!(
         calls.contains(" up -d"),
         "the stack was never started: {context}"
     );
-    assert!(!output.status.success(), "the gate passed: {context}");
+    assert!(!success, "the gate passed: {context}");
     let after_up = calls.split_once(" up -d").unwrap().1;
     assert!(
         !after_up.contains(" wait "),
@@ -112,4 +124,23 @@ fn mair_1409_the_gdpr_marker_test_fails_when_the_stack_does_not_start() {
 #[test]
 fn mair_1409_the_gdpr_simulation_fails_when_the_stack_does_not_start() {
     assert_fails_when_the_stack_does_not_start("gdpr_simulation_test.sh");
+}
+
+#[test]
+fn mair_1409_no_script_starts_on_a_previous_stack_it_could_not_remove() {
+    for script in [
+        "integration_test.sh",
+        "security_test.sh",
+        "performance_test.sh",
+        "gdpr_marker_test.sh",
+        "gdpr_simulation_test.sh",
+    ] {
+        let (success, calls, context) = run_with_failing(script, "down");
+
+        assert!(!success, "the gate passed: {context}");
+        assert!(
+            !calls.contains(" up -d"),
+            "the stack was started: {context}"
+        );
+    }
 }

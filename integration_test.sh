@@ -41,7 +41,10 @@ rm -rf "$REPORT_DIR" && mkdir -p "$REPORT_DIR" && chmod a+rwx "$REPORT_DIR"
 echo "==> [1/4] Starting the stack and the newman collection..."
 # Fresh volumes on every run: a volume left by a previous run would hand the stack its rows instead
 # of the seed under test.
-docker compose -f "$COMPOSE_FILE" down -v --remove-orphans > /dev/null 2>&1
+if ! docker compose -f "$COMPOSE_FILE" down -v --remove-orphans > /dev/null 2>&1; then
+  echo "==> Could not remove the previous stack and its volumes: its rows would reach this run."
+  exit 1
+fi
 # A failed dependency (seeder, migration, upstream readiness) leaves the test container created but
 # never started, and `docker compose wait` then reports its exit code as 0: fail here instead.
 if ! docker compose -f "$COMPOSE_FILE" up -d; then
