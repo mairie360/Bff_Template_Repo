@@ -37,7 +37,17 @@ USER_JWT="$(sign_jwt 2 user 14400)" || exit 1
 export USER_JWT
 
 echo "==> [1/4] Starting the stack and the k6 test..."
-docker compose -f "$COMPOSE_FILE" up -d
+# Fresh volumes on every run: a volume left by a previous run would hand the stack its rows instead
+# of the seed under test.
+docker compose -f "$COMPOSE_FILE" down -v --remove-orphans > /dev/null 2>&1
+# A failed dependency (seeder, migration, upstream readiness) leaves the test container created but
+# never started, and `docker compose wait` then reports its exit code as 0: fail here instead.
+if ! docker compose -f "$COMPOSE_FILE" up -d; then
+  echo "==> The stack did not start: a dependency failed. Logs:"
+  docker compose -f "$COMPOSE_FILE" logs --tail 80
+  docker compose -f "$COMPOSE_FILE" down -v
+  exit 1
+fi
 
 echo "==> [2/4] Waiting for the k6 test to finish..."
 docker compose -f "$COMPOSE_FILE" wait "$SERVICE_NAME"
