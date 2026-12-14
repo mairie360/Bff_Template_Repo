@@ -6,12 +6,27 @@
     {
       "customType": "regex",
       "description": "Keeps cicd_version aligned with the mairie360/CICD tag of the reusable workflow",
-      "fileMatch": ["^\\.github/workflows/(cicd|gdpr-pr)\\.yml$"],
+      "fileMatch": [
+        "^\\.github/workflows/(cicd|gdpr-pr)\\.yml$"
+      ],
       "matchStrings": [
         "cicd_version:\\s*[\"']?(?<currentValue>v?\\d+\\.\\d+\\.\\d+)[\"']?"
       ],
       "depNameTemplate": "mairie360/CICD",
       "datasourceTemplate": "github-tags"
+    }
+  ],
+  "automerge": true,
+  "automergeType": "pr",
+  "ignoreTests": true,
+  "packageRules": [
+    {
+      "description": "TEMPLATE ONLY: automerge everything (majors, 0.x, production Dockerfile), even when CI fails. Remove in a repository created from this template",
+      "matchPackageNames": [
+        "*"
+      ],
+      "automerge": true,
+      "ignoreTests": true
     }
   ]
 }
