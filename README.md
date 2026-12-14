@@ -121,6 +121,16 @@ scan, it fails when an operation of the spec was never reached, or when an opera
 `bearerAuth` only got 401/403. The contract requires `bearerAuth` at the top level;
 public operations (`/health`, `/check_apis`) declare `security: []`, so a new route is authenticated by default.
 
+### Test modules
+
+`security_test.sh` and `performance_test.sh` run one pass per test module, each on a fresh stack. The modules are
+listed once, in `TEST_MODULE_NAMES` of `scripts/module-selection.sh`: the template has one, `bff`, whose pass runs the
+whole contract (one scan, one load test). `TEST_MODULES` picks them (a comma or space list, or `all`; empty: every
+module), and `scripts/test-modules.sh zap|k6` prints them one per line: the staging promotion of `mairie360/CICD` runs
+one ZAP and one k6 job per printed module, in parallel, with `TEST_MODULES=<module>` (MAIR-1406). A BFF that grows
+modules lists them there and gives each pass its own cut of the contract, as `Mairie360_BFF` does
+(`scripts/test-modules.mjs`), so that the union of the passes still covers every operation.
+
 ## Performance test stack (k6)
 
 `./performance_test.sh` starts the same isolated stack from `docker-compose-performance.yml`, with
