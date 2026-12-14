@@ -115,8 +115,8 @@ staging and prod. When `IMAGE_REF` is empty (local use), `security_test.sh` firs
 the Rust build).
 
 The stack also runs the OpenAPI coverage hook of `mairie360/CICD` (`tests/zap/zap_hooks.py`),
-checked out as `cicd-repo/` by the CI jobs and cloned there by `security_test.sh` at the
-`cicd_version` pinned in `.github/workflows/cicd.yml` (`CICD_VERSION` overrides it). After the
+checked out as `cicd-repo/` by the CI jobs and cloned there by `security_test.sh` at the release
+tag commented next to the `cicd_version` SHA in `.github/workflows/cicd.yml` (`CICD_VERSION` overrides it). After the
 scan, it fails when an operation of the spec was never reached, or when an operation that requires
 `bearerAuth` only got 401/403. The contract requires `bearerAuth` at the top level;
 public operations (`/health`, `/check_apis`) declare `security: []`, so a new route is authenticated by default.
