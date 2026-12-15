@@ -105,6 +105,14 @@ fn mair_1406_test_modules_refuses_an_unknown_module_by_name() {
 }
 
 #[test]
+fn mair_1406_an_unbalanced_quote_is_an_unknown_module_not_every_module() {
+    let output = select("zap", "agenda'");
+    assert!(!output.status.success(), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("Unknown module 'agenda''"), "{stderr}");
+}
+
+#[test]
 fn mair_1406_the_scripts_and_the_listing_read_the_same_selection() {
     let read = |file: &str| fs::read_to_string(Path::new(ROOT).join(file)).expect(file);
     for (script, kind) in [("security_test.sh", "zap"), ("performance_test.sh", "k6")] {

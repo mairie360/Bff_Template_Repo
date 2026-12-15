@@ -20,8 +20,13 @@ select_test_modules() {
     *) echo "TEST_KIND must be zap or k6, not '${TEST_KIND:-}'" >&2; return 1 ;;
   esac
   ALL_MODULES="$TEST_MODULE_NAMES"
+  # Split with `read`, which takes quotes literally: a malformed value stays an unknown module instead of an empty
+  # one that would select everything. `read -d ''` returns 1 at the end of the input.
   local requested
-  requested="$(printf '%s' "${TEST_MODULES:-}" | tr ',' ' ' | xargs)"
+  local -a names=()
+  local TEST_MODULES_LIST="${TEST_MODULES:-}"
+  read -r -d '' -a names <<< "${TEST_MODULES_LIST//,/ }" || true
+  requested="${names[*]}"
   if [ -z "$requested" ] || [ "$requested" = "all" ]; then
     MODULES="$ALL_MODULES"
   else
