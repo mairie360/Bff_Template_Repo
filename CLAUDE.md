@@ -11,7 +11,9 @@ Template of the Mairie360 BFFs: a Rust service (actix-web, `mairie360_bffs_lib`)
   match its schemas, `tests/integration_collection.rs` that the newman collection covers every operation.
 - Gates: `cargo lint_check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `cargo cov_test` (60 %).
 - Test stacks: `./integration_test.sh` (newman), `./security_test.sh` (ZAP), `./performance_test.sh` (k6), see
-  `README.md`.
+  `README.md`. ZAP and k6 run one pass per module of `scripts/module-selection.sh` (`bff` only here; `TEST_MODULES`
+  picks them) and `scripts/test-modules.sh zap|k6` lists them for the promotion's matrix (MAIR-1406);
+  `tests/test_modules_script.rs` keeps the two in step.
 
 ## Shutdown
 

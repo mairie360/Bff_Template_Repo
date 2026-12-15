@@ -25,7 +25,8 @@ fn run_with_failing(script: &str, failing: &str) -> (bool, String, String) {
     let _ = fs::remove_dir_all(&dir);
     let bin = dir.join("bin");
     fs::create_dir_all(&bin).unwrap();
-    for file in [script, "stack_secrets.sh"] {
+    fs::create_dir_all(dir.join("scripts")).unwrap();
+    for file in [script, "stack_secrets.sh", "scripts/module-selection.sh"] {
         fs::copy(root.join(file), dir.join(file)).unwrap();
     }
     // Stand-ins for the CICD checkout, so that no script clones it.

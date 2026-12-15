@@ -4,6 +4,13 @@
 COMPOSE_FILE="docker-compose-security.yml"
 SERVICE_NAME="security-scan"
 
+# The test modules of this BFF (scripts/module-selection.sh, MAIR-1406): one by default, `bff`, whose pass runs the
+# whole contract. TEST_MODULES (comma or space list, or `all`; empty: every module) picks them: the staging promotion
+# runs one job per module listed by scripts/test-modules.sh. Each pass brings up a fresh stack of its own.
+# shellcheck source=scripts/module-selection.sh
+source ./scripts/module-selection.sh || exit 1
+TEST_KIND=zap select_test_modules || exit 1
+
 # The CI exports IMAGE_REF (the image published by release-dev). Locally, build
 # the BFF under test from development.Dockerfile and point the stack at it.
 if [ -z "${IMAGE_REF:-}" ]; then
@@ -33,31 +40,42 @@ fi
 # shellcheck source=stack_secrets.sh
 source ./stack_secrets.sh || exit 1
 
-echo "==> [1/4] Starting the stack and the ZAP scan..."
-# Fresh volumes on every run: a volume left by a previous run would hand the stack its rows instead
-# of the seed under test.
-if ! docker compose -f "$COMPOSE_FILE" down -v --remove-orphans > /dev/null 2>&1; then
-  echo "==> Could not remove the previous stack and its volumes: its rows would reach this run."
-  exit 1
-fi
-# A failed dependency (seeder, migration, upstream readiness) leaves the test container created but
-# never started, and `docker compose wait` then reports its exit code as 0: fail here instead.
-if ! docker compose -f "$COMPOSE_FILE" up -d; then
-  echo "==> The stack did not start: a dependency failed. Logs:"
-  docker compose -f "$COMPOSE_FILE" logs --tail 80
+EXIT_CODE=0
+FAILED=""
+for module in $MODULES; do
+  echo "==> [$module 1/4] Starting the stack and the ZAP scan..."
+  # Fresh volumes on every pass: a volume left by a previous run or pass would hand the stack its
+  # rows instead of the seed under test.
+  if ! docker compose -f "$COMPOSE_FILE" down -v --remove-orphans > /dev/null 2>&1; then
+    echo "==> Could not remove the previous stack and its volumes: its rows would reach this run."
+    exit 1
+  fi
+  # A failed dependency (seeder, migration, upstream readiness) leaves the test container created but
+  # never started, and `docker compose wait` then reports its exit code as 0: fail here instead.
+  if ! docker compose -f "$COMPOSE_FILE" up -d; then
+    echo "==> The stack did not start: a dependency failed. Logs:"
+    docker compose -f "$COMPOSE_FILE" logs --tail 80
+    docker compose -f "$COMPOSE_FILE" down -v
+    exit 1
+  fi
+
+  echo "==> [$module 2/4] Waiting for the security scan to finish..."
+  docker compose -f "$COMPOSE_FILE" wait "$SERVICE_NAME"
+  MODULE_CODE=$?
+
+  echo "==> [$module 3/4] Scan report (logs)..."
+  docker compose -f "$COMPOSE_FILE" logs "$SERVICE_NAME"
+
+  echo "==> [$module 4/4] Removing the containers..."
   docker compose -f "$COMPOSE_FILE" down -v
-  exit 1
-fi
 
-echo "==> [2/4] Waiting for the security scan to finish..."
-docker compose -f "$COMPOSE_FILE" wait "$SERVICE_NAME"
-EXIT_CODE=$?
-
-echo "==> [3/4] Scan report (logs)..."
-docker compose -f "$COMPOSE_FILE" logs "$SERVICE_NAME"
-
-echo "==> [4/4] Removing the containers..."
-docker compose -f "$COMPOSE_FILE" down -v
+  echo "==> Module $module: exit code $MODULE_CODE"
+  if [ "$MODULE_CODE" -ne 0 ]; then
+    EXIT_CODE=$MODULE_CODE
+    FAILED="$FAILED $module"
+  fi
+done
+[ -n "$FAILED" ] && echo "==> Modules whose scan failed:$FAILED"
 
 echo "----------------------------------------"
 echo "Final exit code: $EXIT_CODE"
