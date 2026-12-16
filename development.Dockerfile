@@ -18,7 +18,7 @@ COPY src src
 COPY contracts contracts
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked --bin bff-template
 
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25@sha256:5cae533270ab7301a6d13ec3c452b0c9e5b5072dd042cd66a03b3d870b7ee0f1
 RUN apk add --no-cache curl && adduser -D -H -u 10001 bff
 COPY --from=builder /usr/src/app/target/release/bff-template /usr/local/bin/bff-template
 USER 10001:10001
