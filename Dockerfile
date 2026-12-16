@@ -21,7 +21,7 @@ COPY contracts contracts
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked --bin bff-template
 
 # --- Runtime: non-root, read-only binary.
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25@sha256:5cae533270ab7301a6d13ec3c452b0c9e5b5072dd042cd66a03b3d870b7ee0f1
 # `apk upgrade` pulls the security fixes the pinned base image does not carry yet (busybox, OpenSSL), so the
 # image passes the Trivy gate of release-dev without waiting for Alpine to republish the tag.
 RUN apk upgrade --no-cache && apk add --no-cache curl && adduser -D -H -u 10001 bff
