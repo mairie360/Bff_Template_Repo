@@ -1,21 +1,28 @@
 name: BFF Template CICD #change bff name
 
 on:
+  # MAIR-612: main only. The prod tag pushed by the release app must not start the pipeline,
+  # and other branches are covered by their pull_request run.
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
 
+# Read-only token by default; the write scopes go to the calling job only.
 permissions:
-  contents: write
-  packages: write
-  id-token: write
+  contents: read
 
 jobs:
   CICD:
-    # A BFF is a Rust service like the APIs: same pipeline (audit, clippy, Semgrep / Gitleaks, `cargo open_api`, tests
-    # with the 60 % coverage gate, GDPR contract check, then on main the dev image and the @mairie360/<bff>-openapi
-    # package).
+    # A reusable workflow cannot exceed its caller job's scopes: release-dev (main only) pushes the
+    # image and signs it (packages, id-token).
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+    # The BFF is a Rust service like the APIs: same pipeline (audit, clippy, Semgrep / Gitleaks, `cargo open_api`,
+    # tests with the 60 % coverage gate, GDPR contract check, then on main the dev image and the
+    # @mairie360/<bff>-openapi package).
     uses: mairie360/CICD/.github/workflows/APIs_cicd.yml@403459018327b918e939c4a151b3845f550ef7eb # v6.5.0
     with:
       package_name: bff-template #change bff name
