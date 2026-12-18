@@ -11,6 +11,6 @@ jobs:
   auto-approve:
     permissions:
       pull-requests: write
-    uses: mairie360/CICD/.github/workflows/auto-approve.yml@d526a89ac62fdd73abf5912fc293bec1fb3ec9d4 # v6.3.1
+    uses: mairie360/CICD/.github/workflows/auto-approve.yml@403459018327b918e939c4a151b3845f550ef7eb # v6.5.0
     with:
-      cicd_version: "d526a89ac62fdd73abf5912fc293bec1fb3ec9d4" # v6.3.1
+      cicd_version: "403459018327b918e939c4a151b3845f550ef7eb" # v6.5.0
