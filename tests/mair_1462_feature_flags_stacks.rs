@@ -2,8 +2,14 @@
 
 /// The lines of one service of a compose file, `None` when the file has no such service.
 fn service(compose: &str, name: &str) -> Option<String> {
-    let header = format!("\n  {name}:\n");
-    let (_, rest) = compose.split_once(&header)?;
+    // The header may carry a trailing comment (`bff-template: #change bff name`).
+    let header = format!("\n  {name}:");
+    let rest = compose.match_indices(&header).find_map(|(at, _)| {
+        let tail = &compose[at + header.len()..];
+        let line = tail.lines().next().unwrap_or_default().trim();
+        (line.is_empty() || line.starts_with('#'))
+            .then(|| tail.split_once('\n').map_or("", |(_, r)| r))
+    })?;
     Some(
         rest.lines()
             .take_while(|line| {
