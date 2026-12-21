@@ -11,6 +11,8 @@ services:
       - "4000:4000" #change port
     environment:
       PORT: 4000 #change port
+      # MAIR-1462: the local and test stacks enable every feature (unset, the BFF enables none).
+      FEATURE_FLAGS: "*"
       CORE_API_URL: ${CORE_API_URL:-http://host.docker.internal:3000}
       # Core's Ed25519 public key (PEM): the BFF does not start without it.
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}

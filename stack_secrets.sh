@@ -36,6 +36,18 @@ fi
 unset jwt_derived_public jwt_given_public
 export JWT_PRIVATE_KEY JWT_PUBLIC_KEY
 
+# MAIR-805: key sealing the TOTP secrets of Core (base64 of 32 random bytes), fresh on every run.
+if [ -z "${TOTP_ENCRYPTION_KEY:-}" ]; then
+    TOTP_ENCRYPTION_KEY="$(openssl rand -base64 32)" || return 1
+fi
+export TOTP_ENCRYPTION_KEY
+
+# Service secret the merged API and the authentication API share on the internal routes (at least 32 characters).
+if [ -z "${INTERNAL_API_TOKEN:-}" ]; then
+    INTERNAL_API_TOKEN="$(openssl rand -hex 32)" || return 1
+fi
+export INTERNAL_API_TOKEN
+
 b64url() {
     openssl base64 -A | tr '+/' '-_' | tr -d '='
 }
@@ -87,5 +99,5 @@ fs.writeFileSync(file, `${JSON.stringify(tokens)}\n`);
 ' "$file" "$role" "$ttl" "$@"
 }
 
-ADMIN_JWT="$(sign_jwt 1 admin 14400)" || return 1
+ADMIN_JWT="$(sign_jwt 1 Admin 14400)" || return 1
 export ADMIN_JWT

@@ -1,7 +1,7 @@
 # Production image of bff-template (Rust, actix-web). Images are pinned by digest (Renovate bumps tag and digest
 # together). The binary is linked against musl so the runtime is a plain Alpine with curl, which the healthchecks of
 # the compose stacks run (`curl -f http://localhost:4000/health`).
-FROM rust:1.100-alpine3.23@sha256:226a19bf7e90a828425ed382f5cba449b855835b79499e7417db928b7732ba67 AS builder
+FROM rust:1.100-alpine3.23@sha256:3157e5819a3f58357087727fe303b55d8a135258d965fc99ad6060f33dd870c3 AS builder
 
 # curl: the build script of utoipa-swagger-ui downloads the Swagger UI assets.
 RUN apk add --no-cache musl-dev git curl
@@ -24,7 +24,10 @@ RUN touch src/main.rs src/lib.rs && cargo build --release --locked --bin bff-tem
 FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # `apk upgrade` pulls the security fixes the pinned base image does not carry yet (busybox, OpenSSL), so the
 # image passes the Trivy gate of release-dev without waiting for Alpine to republish the tag.
-RUN apk upgrade --no-cache && apk add --no-cache curl && adduser -D -H -u 10001 bff
+# The layer is cached by the text of the command: when the Trivy gate reports a fix that Alpine has published
+# since the layer was built (busybox r10 stayed in the cache while r13 was out, MAIR-1399), change this command
+# (e.g. `--available`) to rebuild it.
+RUN apk upgrade --no-cache --available && apk add --no-cache curl && adduser -D -H -u 10001 bff
 COPY --from=builder /usr/src/app/target/release/bff-template /usr/local/bin/bff-template
 USER 10001:10001
 EXPOSE 4000
