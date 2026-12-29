@@ -1,7 +1,7 @@
 # Image of the local stacks: integration_test.sh, security_test.sh and performance_test.sh build it as
 # bff-template:local when IMAGE_REF is empty, and docker-compose.yml rebuilds it when src/ changes. Same build as the
 # production `Dockerfile` (release profile: the k6 stack measures the real binary).
-FROM rust:1.101-alpine3.23@sha256:823833a960bd62dbbfeac7670ee129a0cd4abded6782a2cea87b22d8e54b9743 AS builder
+FROM rust:1.101-alpine3.23@sha256:bb23459397cc77c1f1ba3b01b2ec60ac88b97ca4b8070f722828f49027aad1bd AS builder
 
 # curl: the build script of utoipa-swagger-ui downloads the Swagger UI assets.
 RUN apk add --no-cache musl-dev git curl
